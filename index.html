@@ -1,0 +1,2058 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IEM eFootball Cup — LAN Tournament Registration | Managed by IUFC</title>
+  <meta name="description" content="Official 5v5 Team Registration Portal for the IEM eFootball Cup LAN Tournament, managed by IUFC. Register your squad and get your instant Digital Entry Pass." />
+
+  <!-- Open Graph tags for crisp WhatsApp & Instagram link previews -->
+  <meta property="og:title" content="IEM eFootball Cup — Official Team Registration" />
+  <meta property="og:description" content="48-Team LAN Tournament • In Association with IEM × IUFC • Register your 5-player squad and claim your instant Digital Entry Pass." />
+  <meta property="og:type" content="website" />
+  <meta name="theme-color" content="#060913" />
+
+  <!-- Shared Public Config (GitHub Pages repo / optional Firebase Web App config) -->
+  <script src="./config.js"></script>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Google Fonts: Orbitron, Rajdhani, Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Orbitron:wght@600;700;800;900&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            obsidian: '#060913',
+            stadium: '#0B1120',
+            card: '#0F172A',
+            gold: { DEFAULT: '#f5c542', bright: '#fde047', dark: '#b47b0a' },
+            crimson: { DEFAULT: '#ef4444', dark: '#b91c1c' },
+            cyanGlow: '#00f0ff',
+          },
+          fontFamily: {
+            orbitron: ['Orbitron', 'sans-serif'],
+            display: ['Rajdhani', 'sans-serif'],
+            sans: ['Inter', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #060913;
+      color: #f1f5f9;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    .pitch-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background-color: #060913;
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(239, 68, 68, 0.19) 0%, transparent 40%),
+        radial-gradient(circle at 88% 10%, rgba(245, 197, 66, 0.19) 0%, transparent 42%),
+        radial-gradient(circle at 50% 95%, rgba(0, 240, 255, 0.12) 0%, transparent 48%),
+        linear-gradient(rgba(0, 240, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 240, 255, 0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 46px 46px, 46px 46px;
+      pointer-events: none;
+    }
+
+    #particle-canvas, #confetti-canvas { position: fixed; inset: 0; pointer-events: none; }
+    #particle-canvas { z-index: -1; }
+    #confetti-canvas { z-index: 150; }
+
+    .glass {
+      background: rgba(11, 17, 32, 0.84);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.55);
+    }
+
+    .gold-gradient {
+      background: linear-gradient(135deg, #fef08a 0%, #f5c542 45%, #d99b26 78%, #fde047 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .iframe-file-input {
+      opacity: 0;
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      pointer-events: none;
+    }
+
+    .tilt-card {
+      transform-style: preserve-3d;
+      transition: transform 0.16s ease-out, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .card-ready {
+      border-color: rgba(245, 197, 66, 0.85) !important;
+      box-shadow: 0 0 22px rgba(245, 197, 66, 0.18), inset 0 0 10px rgba(16, 185, 129, 0.1);
+    }
+
+    .card-draft {
+      border-color: rgba(0, 240, 255, 0.5) !important;
+      box-shadow: 0 0 16px rgba(0, 240, 255, 0.1);
+    }
+
+    .card-error {
+      border-color: rgba(239, 68, 68, 0.8) !important;
+      box-shadow: 0 0 18px rgba(239, 68, 68, 0.2);
+    }
+
+    @keyframes barShimmer {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    .bar-glow { background-size: 200% 200%; animation: barShimmer 2.8s ease infinite; }
+
+    @keyframes shakeX {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+    .shake { animation: shakeX 0.35s ease; }
+
+    .drop-active {
+      border-color: #00f0ff !important;
+      background: rgba(0, 240, 255, 0.1) !important;
+      box-shadow: 0 0 24px rgba(0, 240, 255, 0.28);
+    }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .anim-fade-in { animation: fadeInUp 0.28s ease-out forwards; }
+
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #060913; }
+    ::-webkit-scrollbar-thumb { background: #26334d; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #f5c542; }
+  </style>
+</head>
+<body class="antialiased selection:bg-cyanGlow/30 selection:text-white">
+  <div class="pitch-bg"></div>
+  <canvas id="particle-canvas"></canvas>
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Toast Notification Stack -->
+  <div id="toast-container" class="fixed top-4 right-4 z-[160] flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none"></div>
+
+  <!-- ===================================================================== -->
+  <!-- TOP NAVIGATION BAR (Public Only — Zero Admin Visibility)              -->
+  <!-- ===================================================================== -->
+  <nav class="sticky top-0 z-40 border-b border-white/10 bg-obsidian/85 backdrop-blur-xl">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span class="w-2 h-2 rounded-full bg-crimson animate-pulse shrink-0"></span>
+        <span id="nav-brand-label" class="font-orbitron font-bold text-xs sm:text-sm tracking-wider uppercase text-white truncate">IEM × IUFC</span>
+        <span id="nav-portal-badge" class="hidden sm:inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-emerald-500/15 border border-emerald-400/40 text-emerald-300">
+          LAN Portal
+        </span>
+      </div>
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button id="btn-watch-demo" type="button" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-xl bg-crimson/20 hover:bg-crimson/35 border border-crimson/50 text-rose-200 text-[11px] font-semibold uppercase tracking-wider cursor-pointer transition">
+          <i data-lucide="play-circle" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Watch Flow Demo</span>
+          <span class="sm:hidden">Demo</span>
+        </button>
+        <button id="btn-sample-pass" type="button" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-xl bg-cyanGlow/15 hover:bg-cyanGlow/25 border border-cyanGlow/40 text-cyanGlow text-[11px] font-semibold uppercase tracking-wider cursor-pointer transition">
+          <i data-lucide="ticket" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Sample Digital Pass</span>
+          <span class="sm:hidden">Pass</span>
+        </button>
+        <button id="sfx-toggle-btn" type="button" aria-label="Toggle Sound Effects" class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 cursor-pointer transition" title="Mute / Unmute SFX">
+          <i id="sfx-icon" data-lucide="volume-2" class="w-4 h-4 text-cyanGlow"></i>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ===================================================================== -->
+  <!-- PUBLIC PLAYER REGISTRATION VIEW                                       -->
+  <!-- ===================================================================== -->
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 pt-5 pb-16">
+
+    <!-- HERO BANNER -->
+    <header class="relative glass rounded-3xl overflow-hidden border border-white/10">
+      <div class="h-1.5 w-full bg-gradient-to-r from-crimson via-gold to-cyanGlow"></div>
+      <div class="px-5 sm:px-8 py-7 sm:py-9 text-center">
+        <div class="flex items-center justify-center gap-5 sm:gap-8 mb-5">
+          <!-- College Emblem -->
+          <div id="hero-college-frame" class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-white border-2 border-crimson/70 shadow-lg shadow-crimson/20 flex items-center justify-center overflow-hidden p-1.5 transition-all">
+            <div id="hero-college-content" class="w-full h-full flex items-center justify-center"></div>
+          </div>
+
+          <div class="w-9 h-9 rounded-full bg-cyanGlow/10 border border-cyanGlow/45 flex items-center justify-center font-orbitron font-bold text-lg text-cyanGlow shadow-[0_0_15px_rgba(0,240,255,0.35)] select-none">×</div>
+
+          <!-- Clan Emblem -->
+          <div id="hero-clan-frame" class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-gradient-to-br from-[#1C1910] to-[#080B14] border-2 border-gold/80 shadow-lg shadow-gold/25 flex items-center justify-center overflow-hidden p-1.5 transition-all">
+            <div id="hero-clan-content" class="w-full h-full flex items-center justify-center"></div>
+          </div>
+        </div>
+
+        <h1 id="hero-title" class="font-orbitron font-black text-3xl sm:text-5xl uppercase tracking-wider leading-tight text-white">
+          IEM <span class="gold-gradient">eFootball</span> Cup
+        </h1>
+        <p id="hero-subtitle" class="mt-2 font-display font-bold text-sm sm:text-base uppercase tracking-[0.18em] text-slate-300">
+          In Association with IEM × IUFC <span class="text-cyanGlow mx-1.5">•</span> <span class="text-gold">Managed by IUFC</span>
+        </p>
+
+        <div class="mt-4 flex flex-wrap items-center justify-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-slate-300">
+          <span class="px-3 py-1 rounded-full bg-white/5 border border-white/10 inline-flex items-center gap-1.5">
+            <i data-lucide="users" class="w-3.5 h-3.5 text-cyanGlow"></i> 5-Player Squad
+          </span>
+          <span class="px-3 py-1 rounded-full bg-white/5 border border-white/10 inline-flex items-center gap-1.5">
+            <i data-lucide="shield-check" class="w-3.5 h-3.5 text-gold"></i> Unique Team &amp; Mobile
+          </span>
+          <span class="px-3 py-1 rounded-full bg-white/5 border border-white/10 inline-flex items-center gap-1.5">
+            <i data-lucide="ticket" class="w-3.5 h-3.5 text-emerald-400"></i> Instant Digital Pass
+          </span>
+        </div>
+      </div>
+    </header>
+
+    <!-- LIVE TEAM SLOT ENERGY BAR -->
+    <section class="mt-5 glass rounded-2xl p-4 sm:p-5 border border-white/10">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2.5">
+        <div class="flex items-center gap-2">
+          <i data-lucide="zap" class="w-4 h-4 text-gold shrink-0"></i>
+          <span id="tracker-text" class="font-display font-bold text-base sm:text-lg uppercase tracking-wider text-white">
+            0 / 48 Teams Registered
+          </span>
+        </div>
+        <span id="tracker-pill" class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-[11px] font-semibold uppercase tracking-wider bg-emerald-500/15 border border-emerald-400/50 text-emerald-300 w-fit">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+          48 Slots Left
+        </span>
+      </div>
+      <div class="w-full h-3.5 rounded-full bg-obsidian border border-white/10 overflow-hidden p-0.5">
+        <div id="tracker-bar" class="bar-glow h-full w-0 rounded-full bg-gradient-to-r from-cyanGlow via-emerald-400 to-gold transition-all duration-500"></div>
+      </div>
+    </section>
+
+    <!-- REGISTRATION CLOSED BANNER -->
+    <div id="closed-banner" class="hidden mt-6 glass rounded-3xl p-8 sm:p-12 text-center border-2 border-crimson/70">
+      <div class="w-16 h-16 mx-auto rounded-2xl bg-crimson/20 border border-crimson/50 flex items-center justify-center mb-4">
+        <i data-lucide="shield-off" class="w-8 h-8 text-crimson"></i>
+      </div>
+      <h2 id="closed-banner-title" class="font-orbitron font-bold text-2xl sm:text-3xl uppercase text-white">
+        Registration Closed
+      </h2>
+      <p id="closed-banner-desc" class="mt-2 text-sm text-slate-300 max-w-md mx-auto">
+        Thank you for the overwhelming response! Follow IUFC announcements on Instagram &amp; WhatsApp for fixtures and LAN check-in times.
+      </p>
+    </div>
+
+    <!-- REGISTRATION FORM -->
+    <form id="reg-form" novalidate class="mt-6 space-y-6">
+
+      <!-- 01. TEAM IDENTITY -->
+      <section class="glass rounded-2xl p-5 sm:p-7 border border-white/10">
+        <div class="flex items-center gap-3 mb-5">
+          <div class="w-9 h-9 rounded-xl bg-cyanGlow/15 border border-cyanGlow/40 flex items-center justify-center font-orbitron font-bold text-cyanGlow shrink-0">01</div>
+          <div>
+            <h2 class="font-display font-bold text-2xl uppercase tracking-wide text-white">Team Identity</h2>
+            <p class="text-xs text-slate-400 uppercase tracking-wider">Unique Team Name &amp; Team Logo (PDF, PNG, or JPEG/JPG only)</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="flex flex-col justify-center">
+            <label for="team-name-input" class="block text-xs font-bold uppercase tracking-widest text-slate-200 mb-2">
+              Team Name <span class="text-crimson">*</span>
+            </label>
+            <div class="relative">
+              <input id="team-name-input" type="text" maxlength="40" placeholder="e.g., Bengal Titans FC" autocomplete="off"
+                class="w-full px-4 py-3.5 pr-11 rounded-xl bg-obsidian/90 border border-white/15 text-white font-semibold text-base placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyanGlow/60 transition" />
+              <span id="team-name-status-icon" class="hidden absolute right-3.5 top-1/2 -translate-y-1/2"></span>
+            </div>
+            <p class="mt-1.5 text-[11px] text-slate-400">Must be unique (case-insensitive). Max 40 characters.</p>
+            <p id="err-team-name" class="hidden mt-1.5 text-xs text-rose-400 font-medium" role="alert"></p>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold uppercase tracking-widest text-slate-200">Team Logo <span class="text-crimson">*</span></span>
+              <span class="text-[10px] font-bold uppercase text-cyanGlow">PDF • PNG • JPEG</span>
+            </div>
+            <label id="logo-dropzone" for="team-logo-file" tabindex="0"
+              class="relative block rounded-2xl border-2 border-dashed border-white/20 hover:border-cyanGlow/70 bg-obsidian/65 p-5 text-center transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-cyanGlow/50">
+              <input id="team-logo-file" type="file" accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg" class="iframe-file-input" />
+              <div class="w-11 h-11 mx-auto rounded-xl bg-cyanGlow/10 border border-cyanGlow/30 flex items-center justify-center text-cyanGlow mb-2">
+                <i data-lucide="upload-cloud" class="w-5 h-5"></i>
+              </div>
+              <p class="text-xs sm:text-sm font-semibold text-white">Drag &amp; drop logo, or <span class="text-cyanGlow underline">browse</span></p>
+              <p class="text-[11px] text-slate-400 mt-0.5">PNG/JPEG auto-compressed • PDF max 500 KB</p>
+            </label>
+
+            <div id="logo-preview-box" class="hidden rounded-2xl bg-obsidian/90 border border-gold/50 p-3.5 flex items-center gap-4">
+              <div id="logo-preview-thumb" class="w-16 h-16 rounded-xl border border-gold/60 bg-stadium flex items-center justify-center overflow-hidden shrink-0 p-1"></div>
+              <div class="min-w-0 flex-1">
+                <p id="logo-meta-name" class="text-xs font-semibold text-white truncate"></p>
+                <p id="logo-meta-info" class="text-[11px] text-emerald-300 uppercase tracking-wider mt-0.5"></p>
+                <div class="mt-2 flex flex-wrap gap-2">
+                  <label for="team-logo-file" class="px-2.5 py-1 rounded-lg text-[11px] font-bold uppercase bg-cyanGlow/15 hover:bg-cyanGlow/25 border border-cyanGlow/40 text-cyanGlow cursor-pointer transition">Change</label>
+                  <button type="button" id="logo-remove-btn" class="px-2.5 py-1 rounded-lg text-[11px] font-bold uppercase bg-crimson/20 hover:bg-crimson/35 border border-crimson/40 text-rose-200 cursor-pointer transition">Remove</button>
+                </div>
+              </div>
+            </div>
+            <p id="err-team-logo" class="hidden mt-1.5 text-xs text-rose-400 font-medium" role="alert"></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 02. 5-PLAYER ROSTER -->
+      <section class="space-y-4">
+        <div class="glass rounded-2xl p-4 sm:p-5 border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-gold/15 border border-gold/40 flex items-center justify-center font-orbitron font-bold text-gold shrink-0">02</div>
+            <div>
+              <h2 class="font-display font-bold text-2xl uppercase tracking-wide text-white">5-Player Roster</h2>
+              <p class="text-xs text-slate-400 uppercase tracking-wider">Full Name, Unique 10-Digit Mobile Number &amp; eFootball IGN</p>
+            </div>
+          </div>
+          <span id="roster-ready-badge" class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-white/5 border border-white/15 text-slate-300 w-fit">0/5 READY</span>
+        </div>
+
+        <div id="players-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </section>
+
+      <!-- SUBMIT BAR -->
+      <div class="glass rounded-2xl p-5 border border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <p class="text-xs text-slate-300 uppercase tracking-wider text-center sm:text-left">
+          Instant <strong class="text-gold">Digital Entry Pass</strong> with downloadable PNG generated on submission.
+        </p>
+        <button id="submit-team-btn" type="submit"
+          class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-3.5 rounded-xl font-orbitron font-bold text-sm uppercase tracking-wider bg-gradient-to-r from-gold-dark via-gold to-gold-bright text-obsidian shadow-[0_0_24px_rgba(245,197,66,0.35)] hover:brightness-110 active:scale-[0.98] transition cursor-pointer disabled:opacity-60">
+          <i id="submit-btn-icon" data-lucide="shield-check" class="w-5 h-5"></i>
+          <span id="submit-btn-text">Submit Team Registration</span>
+        </button>
+      </div>
+    </form>
+
+    <!-- =================================================================== -->
+    <!-- PUBLIC SHARING LINK CARD (Bottom of Live Public Page)               -->
+    <!-- =================================================================== -->
+    <section class="mt-10 glass rounded-3xl overflow-hidden border border-cyanGlow/30">
+      <div class="h-1 w-full bg-gradient-to-r from-cyanGlow via-gold to-emerald-400"></div>
+      <div class="p-5 sm:p-7">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
+          <div class="flex items-start gap-3">
+            <div class="w-10 h-10 rounded-xl bg-cyanGlow/15 border border-cyanGlow/40 flex items-center justify-center text-cyanGlow shrink-0">
+              <i data-lucide="share-2" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h2 class="font-display font-bold text-xl sm:text-2xl uppercase tracking-wide text-white">Public Registration Link</h2>
+              <p class="text-xs text-slate-400 mt-0.5">Share this link directly on WhatsApp groups or add it to your Instagram Story link sticker.</p>
+            </div>
+          </div>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 text-[10px] font-bold uppercase tracking-wider w-fit">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Live Public Form
+          </span>
+        </div>
+
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+          <div class="relative flex-1">
+            <i data-lucide="link-2" class="w-4 h-4 text-cyanGlow absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            <input id="public-share-url-input" type="text" readonly aria-label="Public Registration Form Link"
+              class="w-full pl-10 pr-4 py-3 rounded-xl bg-obsidian border border-white/15 text-cyanGlow font-mono text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-cyanGlow/50 select-all" />
+          </div>
+          <button id="btn-copy-share-link" type="button"
+            class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-cyanGlow/20 hover:bg-cyanGlow/30 border border-cyanGlow/50 text-cyanGlow font-bold text-xs uppercase tracking-wider cursor-pointer transition shrink-0">
+            <i data-lucide="copy" class="w-4 h-4"></i>
+            <span id="copy-link-label">Copy Link</span>
+          </button>
+        </div>
+
+        <div class="mt-3.5 flex flex-wrap items-center gap-2.5">
+          <a id="btn-share-whatsapp" href="#" target="_blank" rel="noopener noreferrer"
+            class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600/25 hover:bg-emerald-600/40 border border-emerald-400/50 text-emerald-200 font-bold text-xs uppercase tracking-wider transition">
+            <i data-lucide="message-circle" class="w-4 h-4"></i>
+            Share on WhatsApp
+          </a>
+          <button id="btn-copy-instagram" type="button"
+            class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-pink-600/25 via-rose-500/25 to-amber-500/25 hover:brightness-125 border border-pink-400/45 text-pink-200 font-bold text-xs uppercase tracking-wider cursor-pointer transition">
+            <i data-lucide="instagram" class="w-4 h-4"></i>
+            Copy for Instagram Story
+          </button>
+        </div>
+
+        <p id="local-file-share-hint" class="hidden mt-3 text-[11px] text-amber-300/90 flex items-start gap-1.5 bg-amber-500/10 border border-amber-400/30 rounded-xl px-3 py-2">
+          <i data-lucide="info" class="w-3.5 h-3.5 mt-0.5 shrink-0"></i>
+          <span>You are currently viewing a local file. Upload this folder to GitHub Pages (see README.md) to get a live clickable https:// link that stays synced across all phones.</span>
+        </p>
+      </div>
+    </section>
+
+    <footer class="mt-8 pt-5 border-t border-white/10 text-center text-[11px] uppercase tracking-widest text-slate-500">
+      <span id="footer-text">IEM eFootball Cup — LAN Tournament • In Association with IEM × IUFC • Managed by IUFC</span>
+    </footer>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: DIGITAL ENTRY PASS (PNG DOWNLOAD)                            -->
+  <!-- ===================================================================== -->
+  <div id="pass-modal" class="hidden fixed inset-0 z-[120] bg-black/80 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+    <div class="glass rounded-3xl border border-gold/40 max-w-lg w-full overflow-hidden my-auto anim-fade-in">
+      <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <i data-lucide="ticket" class="w-5 h-5 text-gold"></i>
+          <h3 id="pass-modal-title" class="font-orbitron font-bold text-sm sm:text-base uppercase tracking-wider text-white">Digital Entry Pass</h3>
+        </div>
+        <button id="pass-modal-close" type="button" aria-label="Close Pass Modal" class="w-8 h-8 rounded-lg bg-white/5 hover:bg-white/15 flex items-center justify-center text-slate-300 cursor-pointer transition">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="p-4 sm:p-5 bg-obsidian/70 flex flex-col items-center">
+        <div class="w-full max-w-[360px] rounded-2xl overflow-hidden border border-gold/40 shadow-2xl shadow-gold/10 bg-stadium">
+          <canvas id="pass-canvas" width="900" height="1240" class="w-full h-auto block"></canvas>
+        </div>
+        <p class="mt-3 text-[11px] text-slate-400 text-center">
+          Phone numbers are masked on the shareable pass for player privacy. Save this PNG for LAN check-in!
+        </p>
+      </div>
+
+      <div class="px-5 py-4 border-t border-white/10 flex flex-col sm:flex-row gap-2.5">
+        <button id="btn-download-pass" type="button"
+          class="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl font-orbitron font-bold text-xs uppercase tracking-wider bg-gradient-to-r from-gold-dark via-gold to-gold-bright text-obsidian hover:brightness-110 cursor-pointer transition">
+          <i data-lucide="download" class="w-4 h-4"></i>
+          Download PNG Pass
+        </button>
+        <button id="btn-pass-done" type="button"
+          class="px-5 py-3 rounded-xl font-bold text-xs uppercase tracking-wider bg-white/10 hover:bg-white/15 text-slate-200 border border-white/15 cursor-pointer transition">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: WATCH FLOW DEMO                                              -->
+  <!-- ===================================================================== -->
+  <div id="demo-modal" class="hidden fixed inset-0 z-[120] bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="glass rounded-3xl border border-cyanGlow/40 max-w-xl w-full overflow-hidden anim-fade-in">
+      <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <i data-lucide="play-circle" class="w-5 h-5 text-cyanGlow"></i>
+          <h3 class="font-orbitron font-bold text-sm sm:text-base uppercase tracking-wider text-white">Registration Flow Demo</h3>
+        </div>
+        <button id="demo-modal-close" type="button" aria-label="Close Demo Modal" class="w-8 h-8 rounded-lg bg-white/5 hover:bg-white/15 flex items-center justify-center text-slate-300 cursor-pointer transition">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="p-6">
+        <div class="flex items-center gap-2 mb-5">
+          <div class="demo-dot h-1.5 flex-1 rounded-full bg-cyanGlow transition-all"></div>
+          <div class="demo-dot h-1.5 flex-1 rounded-full bg-white/15 transition-all"></div>
+          <div class="demo-dot h-1.5 flex-1 rounded-full bg-white/15 transition-all"></div>
+          <div class="demo-dot h-1.5 flex-1 rounded-full bg-white/15 transition-all"></div>
+        </div>
+
+        <div id="demo-stage" class="rounded-2xl bg-obsidian border border-white/10 p-6 min-h-[240px] flex flex-col justify-center"></div>
+
+        <div class="mt-5 flex items-center justify-between gap-2">
+          <button id="demo-prev" type="button" class="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 text-xs font-bold uppercase tracking-wider text-slate-200 cursor-pointer transition">Prev</button>
+          <button id="demo-autoplay" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-cyanGlow/15 hover:bg-cyanGlow/25 border border-cyanGlow/40 text-xs font-bold uppercase tracking-wider text-cyanGlow cursor-pointer transition">
+            <i id="demo-autoplay-icon" data-lucide="pause" class="w-3.5 h-3.5"></i>
+            <span id="demo-autoplay-label">Pause</span>
+          </button>
+          <button id="demo-next" type="button" class="px-4 py-2 rounded-xl bg-gold/20 hover:bg-gold/30 border border-gold/50 text-xs font-bold uppercase tracking-wider text-gold cursor-pointer transition">Next</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATION SCRIPT (Multi-Layer Sync: Firebase + GitHub JSON + Local) -->
+  <!-- ===================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEYS = {
+        TEAMS: 'IEM_IUFC_TEAMS_V1',
+        SETTINGS: 'IEM_IUFC_SETTINGS_V1',
+        REGISTRY: 'IEM_IUFC_PUBLIC_REGISTRY_V1',
+        SFX: 'IEM_IUFC_SFX_MUTED_V1'
+      };
+
+      const SYNC_CHANNEL_NAME = 'IEM_IUFC_SYNC_V2';
+      const MAX_PDF_BYTES = 500 * 1024;
+      const PLAYER_ROLES = ['Captain', 'Player 2', 'Player 3', 'Player 4', 'Player 5'];
+
+      // Pure-JS FIPS 180-4 SHA-256 (verified identical to standard SHA-256 on all inputs)
+      function sha256Hex(str) {
+        let bytes;
+        if (window.TextEncoder) {
+          bytes = Array.from(new TextEncoder().encode(String(str)));
+        } else {
+          const utf8 = unescape(encodeURIComponent(String(str)));
+          bytes = [];
+          for (let i = 0; i < utf8.length; i++) bytes.push(utf8.charCodeAt(i));
+        }
+        const bitLen = bytes.length * 8;
+        bytes.push(0x80);
+        while ((bytes.length % 64) !== 56) bytes.push(0);
+        for (let i = 7; i >= 0; i--) bytes.push((i < 4 ? (bitLen >>> (i * 8)) : Math.floor(bitLen / Math.pow(2, i * 8))) & 0xff);
+
+        const H = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
+        const K = [0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5, 0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174, 0xe49b69c1, 0xefbe4786, 0xfc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da, 0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x6ca6351, 0x14292967, 0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85, 0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070, 0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3, 0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2];
+        const rotr = (x, n) => (x >>> n) | (x << (32 - n));
+
+        for (let offset = 0; offset < bytes.length; offset += 64) {
+          const W = new Array(64);
+          for (let i = 0; i < 16; i++) {
+            W[i] = (bytes[offset + i * 4] << 24) | (bytes[offset + i * 4 + 1] << 16) | (bytes[offset + i * 4 + 2] << 8) | bytes[offset + i * 4 + 3];
+          }
+          for (let i = 16; i < 64; i++) {
+            const s0 = rotr(W[i - 15], 7) ^ rotr(W[i - 15], 18) ^ (W[i - 15] >>> 3);
+            const s1 = rotr(W[i - 2], 17) ^ rotr(W[i - 2], 19) ^ (W[i - 2] >>> 10);
+            W[i] = (W[i - 16] + s0 + W[i - 7] + s1) | 0;
+          }
+          let [a, b, c, d, e, f, g, h] = H;
+          for (let i = 0; i < 64; i++) {
+            const S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
+            const ch = (e & f) ^ ((~e) & g);
+            const temp1 = (h + S1 + ch + K[i] + W[i]) | 0;
+            const S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
+            const maj = (a & b) ^ (a & c) ^ (b & c);
+            const temp2 = (S0 + maj) | 0;
+            h = g; g = f; f = e; e = (d + temp1) | 0;
+            d = c; c = b; b = a; a = (temp1 + temp2) | 0;
+          }
+          H[0] = (H[0] + a) | 0; H[1] = (H[1] + b) | 0; H[2] = (H[2] + c) | 0; H[3] = (H[3] + d) | 0;
+          H[4] = (H[4] + e) | 0; H[5] = (H[5] + f) | 0; H[6] = (H[6] + g) | 0; H[7] = (H[7] + h) | 0;
+        }
+        return H.map((v) => (v >>> 0).toString(16).padStart(8, '0')).join('');
+      }
+
+      const DEFAULT_COLLEGE_SVG = `
+        <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
+          <defs>
+            <linearGradient id="iemGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#dc2626"/>
+              <stop offset="100%" stop-color="#7f1d1d"/>
+            </linearGradient>
+          </defs>
+          <path d="M60 8 L104 24 V60 C104 86 84 104 60 112 C36 104 16 86 16 60 V24 Z" fill="url(#iemGrad)" stroke="#b91c1c" stroke-width="3"/>
+          <path d="M60 16 L96 29 V59 C96 81 79 96 60 103 C41 96 24 81 24 59 V29 Z" fill="#fff"/>
+          <circle cx="60" cy="48" r="18" fill="none" stroke="#b91c1c" stroke-width="2.5"/>
+          <text x="60" y="54" text-anchor="middle" font-family="Orbitron, Arial, sans-serif" font-weight="900" font-size="16" fill="#991b1b">IEM</text>
+          <rect x="30" y="72" width="60" height="16" rx="4" fill="#991b1b"/>
+          <text x="60" y="83" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-weight="700" font-size="7.5" letter-spacing="1" fill="#fde047">KOLKATA</text>
+        </svg>`;
+
+      const DEFAULT_CLAN_SVG = `
+        <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
+          <defs>
+            <linearGradient id="iufcGold" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#fef08a"/>
+              <stop offset="50%" stop-color="#f5c542"/>
+              <stop offset="100%" stop-color="#a16207"/>
+            </linearGradient>
+          </defs>
+          <path d="M60 6 L108 26 L100 76 L60 114 L20 76 L12 26 Z" fill="#0b1120" stroke="url(#iufcGold)" stroke-width="4.5"/>
+          <path d="M60 16 L98 32 L92 71 L60 102 L28 71 L22 32 Z" fill="none" stroke="#f5c542" stroke-width="1.2" opacity="0.5"/>
+          <circle cx="60" cy="46" r="15" fill="none" stroke="url(#iufcGold)" stroke-width="2.5"/>
+          <polygon points="60,36 68,42 65,52 55,52 52,42" fill="#f5c542"/>
+          <text x="60" y="82" text-anchor="middle" font-family="Orbitron, Arial, sans-serif" font-weight="900" font-size="20" letter-spacing="1.5" fill="url(#iufcGold)">IUFC</text>
+          <line x1="36" y1="88" x2="84" y2="88" stroke="#00f0ff" stroke-width="2" stroke-linecap="round"/>
+        </svg>`;
+
+      // App Config & State
+      const SITE_CONFIG = window.IEM_CUP_CONFIG || { github: {}, firebase: {} };
+      const fbConfig = SITE_CONFIG.firebase || {};
+      const hasFirebaseConfig = Boolean(fbConfig.apiKey && fbConfig.projectId);
+
+      let syncMode = 'local'; // 'firebase' | 'github-static' | 'local'
+      let firestoreDb = null;
+      let broadcastChannel = null;
+      let remoteSettings = null;
+      let remoteRegistry = null;
+
+      let currentLogo = null;
+      let lastGeneratedPassTeam = null;
+      let isSubmitting = false;
+      let sfxMuted = localStorage.getItem(STORAGE_KEYS.SFX) === '1';
+      let audioCtx = null;
+
+      // Utility Helpers
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function normalizeTeamName(name) {
+        return String(name || '').trim().replace(/\s+/g, ' ').toLowerCase();
+      }
+
+      function normalizePhone(raw) {
+        let digits = String(raw || '').replace(/\D/g, '');
+        if (digits.length === 12 && digits.startsWith('91')) digits = digits.slice(2);
+        else if (digits.length === 11 && digits.startsWith('0')) digits = digits.slice(1);
+        return digits;
+      }
+
+      function parseTs(iso) {
+        const t = iso ? Date.parse(iso) : 0;
+        return Number.isFinite(t) ? t : 0;
+      }
+
+      function formatBytes(bytes) {
+        if (!bytes) return '0 KB';
+        if (bytes < 1024) return bytes + ' B';
+        if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+        return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+      }
+
+      function generatePassId(regNum) {
+        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        let rand = '';
+        for (let i = 0; i < 4; i++) rand += chars[Math.floor(Math.random() * chars.length)];
+        return `IEM-${String(regNum).padStart(2, '0')}-${rand}`;
+      }
+
+      function getDefaultSettings() {
+        return {
+          registrationOpen: true,
+          maxTeams: 48,
+          collegeLogo: null,
+          clanLogo: null,
+          collegeName: 'IEM',
+          clanName: 'IUFC',
+          tournamentTitle: 'IEM eFootball Cup',
+          publicShareUrl: '',
+          updatedAt: ''
+        };
+      }
+
+      function loadLocalSettings() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEYS.SETTINGS);
+          if (!raw) return getDefaultSettings();
+          return Object.assign(getDefaultSettings(), JSON.parse(raw));
+        } catch (e) {
+          return getDefaultSettings();
+        }
+      }
+
+      function loadLocalTeams() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEYS.TEAMS);
+          const parsed = raw ? JSON.parse(raw) : [];
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function loadLocalRegistry() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEYS.REGISTRY);
+          if (!raw) return null;
+          return JSON.parse(raw);
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function getActiveSettings() {
+        const local = loadLocalSettings();
+        if (syncMode === 'firebase' && remoteSettings) {
+          return Object.assign(getDefaultSettings(), remoteSettings);
+        }
+        if (remoteSettings) {
+          // Prefer whichever settings object has the newer updatedAt timestamp
+          if (parseTs(remoteSettings.updatedAt) >= parseTs(local.updatedAt)) {
+            return Object.assign(getDefaultSettings(), remoteSettings);
+          }
+        }
+        return local;
+      }
+
+      // Privacy-safe active registry snapshot (count, usedSlots, normalized team names, SHA-256 phone hashes)
+      function getActiveRegistry() {
+        if (syncMode === 'firebase' && remoteRegistry) {
+          return {
+            count: Number(remoteRegistry.count) || 0,
+            usedSlots: Array.isArray(remoteRegistry.usedSlots) ? remoteRegistry.usedSlots.map(Number) : [],
+            teamNames: new Set(remoteRegistry.teamNames || []),
+            phoneHashes: new Set(remoteRegistry.phoneHashes || [])
+          };
+        }
+
+        const localTeams = loadLocalTeams();
+        const localReg = loadLocalRegistry();
+        const reg = (remoteRegistry && (!localReg || parseTs(remoteRegistry.updatedAt) >= parseTs(localReg.updatedAt)))
+          ? remoteRegistry
+          : localReg;
+
+        const teamNames = new Set((reg && Array.isArray(reg.teamNames)) ? reg.teamNames : []);
+        const phoneHashes = new Set((reg && Array.isArray(reg.phoneHashes)) ? reg.phoneHashes : []);
+        const usedSlotsSet = new Set((reg && Array.isArray(reg.usedSlots)) ? reg.usedSlots.map(Number) : []);
+
+        // Union only local registrations newer than remoteRegistry (prevents deleted teams resurfacing)
+        const remoteTs = remoteRegistry ? parseTs(remoteRegistry.updatedAt) : 0;
+        localTeams.forEach((t) => {
+          if (remoteTs && parseTs(t.createdAt) <= remoteTs) return;
+          teamNames.add(normalizeTeamName(t.teamName));
+          if (t.regNumber) usedSlotsSet.add(Number(t.regNumber));
+          (t.players || []).forEach((p) => {
+            const np = normalizePhone(p.phone);
+            if (np.length === 10) phoneHashes.add(sha256Hex(np));
+          });
+        });
+
+        const count = Math.max(Number(reg?.count) || 0, teamNames.size);
+        return { count, usedSlots: Array.from(usedSlotsSet), teamNames, phoneHashes };
+      }
+
+      function saveLocalTeams(teams) {
+        try {
+          localStorage.setItem(STORAGE_KEYS.TEAMS, JSON.stringify(teams));
+          // Also keep local registry snapshot updated for same-browser tabs
+          const regPayload = {
+            count: teams.length,
+            usedSlots: teams.map((t) => Number(t.regNumber)).filter(Boolean),
+            teamNames: teams.map((t) => normalizeTeamName(t.teamName)),
+            phoneHashes: [],
+            updatedAt: new Date().toISOString()
+          };
+          teams.forEach((t) => (t.players || []).forEach((p) => {
+            const np = normalizePhone(p.phone);
+            if (np.length === 10) regPayload.phoneHashes.push(sha256Hex(np));
+          }));
+          localStorage.setItem(STORAGE_KEYS.REGISTRY, JSON.stringify(regPayload));
+          if (broadcastChannel) broadcastChannel.postMessage({ type: 'TEAMS_UPDATED', updatedAt: regPayload.updatedAt });
+          return { ok: true };
+        } catch (err) {
+          return { ok: false, error: err && err.name === 'QuotaExceededError' ? 'Storage limit reached. Try uploading a smaller logo file.' : 'Could not save registration data in this browser.' };
+        }
+      }
+
+      function updatePortalBadge() {
+        const badge = document.getElementById('nav-portal-badge');
+        if (!badge) return;
+        if (syncMode === 'firebase') {
+          badge.className = 'hidden sm:inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-emerald-500/20 border border-emerald-400/50 text-emerald-300';
+          badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Live Cloud';
+        } else if (syncMode === 'github-static') {
+          badge.className = 'hidden sm:inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-cyanGlow/15 border border-cyanGlow/40 text-cyanGlow';
+          badge.textContent = 'Web Portal';
+        } else {
+          badge.className = 'hidden sm:inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-emerald-500/15 border border-emerald-400/40 text-emerald-300';
+          badge.textContent = 'LAN Portal';
+        }
+      }
+
+      // Dynamic Script Loader for Firebase SDK (loaded only when configured)
+      function loadExternalScript(src) {
+        return new Promise((resolve, reject) => {
+          const s = document.createElement('script');
+          s.src = src;
+          s.async = true;
+          s.onload = () => resolve();
+          s.onerror = () => reject(new Error('Failed to load ' + src));
+          document.head.appendChild(s);
+        });
+      }
+
+      async function fetchGitHubStaticJson() {
+        if (!/^https?:$/i.test(window.location.protocol)) return false;
+        const ts = Date.now();
+        let gotAny = false;
+        try {
+          const sRes = await fetch(`./data/settings.json?t=${ts}`, { cache: 'no-store' });
+          if (sRes.ok) {
+            const data = await sRes.json();
+            if (data && typeof data === 'object') {
+              remoteSettings = data;
+              const local = loadLocalSettings();
+              if (parseTs(data.updatedAt) >= parseTs(local.updatedAt)) {
+                try { localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(data)); } catch (e) {}
+              }
+              gotAny = true;
+            }
+          }
+        } catch (e) {}
+
+        try {
+          const rRes = await fetch(`./data/public_registry.json?t=${ts}`, { cache: 'no-store' });
+          if (rRes.ok) {
+            const rData = await rRes.json();
+            if (rData && typeof rData === 'object') {
+              remoteRegistry = rData;
+              gotAny = true;
+            }
+          }
+        } catch (e) {}
+
+        if (gotAny && syncMode !== 'firebase') {
+          syncMode = 'github-static';
+          updatePortalBadge();
+          renderBrandingAndTracker();
+          validateTeamNameLive();
+          updateRosterStatus();
+        }
+        return gotAny;
+      }
+
+      async function initSyncEngine() {
+        // Same-origin live tab sync via BroadcastChannel
+        if (typeof BroadcastChannel !== 'undefined') {
+          try {
+            broadcastChannel = new BroadcastChannel(SYNC_CHANNEL_NAME);
+            broadcastChannel.onmessage = () => {
+              renderBrandingAndTracker();
+              validateTeamNameLive();
+              updateRosterStatus();
+            };
+          } catch (e) {}
+        }
+
+        // First read static ./data/*.json immediately (fast GitHub Pages CDN sync)
+        await fetchGitHubStaticJson();
+
+        // Next connect Firebase Firestore real-time sync if configured in config.js
+        if (hasFirebaseConfig) {
+          try {
+            await loadExternalScript('https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js');
+            await loadExternalScript('https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js');
+            if (!firebase.apps.length) firebase.initializeApp(fbConfig);
+            firestoreDb = firebase.firestore();
+            syncMode = 'firebase';
+            updatePortalBadge();
+
+            // Real-time settings listener (logo/title/slots/open-close updates appear live!)
+            firestoreDb.collection('iem_cup').doc('settings').onSnapshot((doc) => {
+              if (doc.exists) {
+                remoteSettings = doc.data();
+                try { localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(remoteSettings)); } catch (e) {}
+                renderBrandingAndTracker();
+              }
+            }, (err) => {
+              console.warn('Firestore settings sync error:', err);
+            });
+
+            // Real-time registry listener (live count + unique checks across all phones!)
+            firestoreDb.collection('iem_cup').doc('public_registry').onSnapshot((doc) => {
+              if (doc.exists) {
+                remoteRegistry = doc.data();
+                renderBrandingAndTracker();
+                validateTeamNameLive();
+                updateRosterStatus();
+              } else {
+                remoteRegistry = { count: 0, usedSlots: [], teamNames: [], phoneHashes: [] };
+                renderBrandingAndTracker();
+              }
+            }, (err) => {
+              console.warn('Firestore registry sync error:', err);
+            });
+          } catch (err) {
+            console.warn('Firebase init failed, using static/local fallback:', err);
+            syncMode = /^https?:$/i.test(window.location.protocol) ? 'github-static' : 'local';
+            updatePortalBadge();
+          }
+        }
+
+        // Periodic refresh for static GitHub Pages deployments (every 30s + on tab focus)
+        if (syncMode !== 'firebase' && /^https?:$/i.test(window.location.protocol)) {
+          setInterval(fetchGitHubStaticJson, 30000);
+          document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) fetchGitHubStaticJson();
+          });
+        }
+      }
+
+      // Sound FX
+      function playSfx(type) {
+        if (sfxMuted) return;
+        try {
+          if (!audioCtx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return;
+            audioCtx = new AC();
+          }
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          const now = audioCtx.currentTime;
+          if (type === 'click') {
+            const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain();
+            osc.type = 'sine'; osc.frequency.setValueAtTime(520, now); osc.frequency.exponentialRampToValueAtTime(760, now + 0.06);
+            gain.gain.setValueAtTime(0.06, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+            osc.connect(gain).connect(audioCtx.destination); osc.start(now); osc.stop(now + 0.08);
+          } else if (type === 'error') {
+            const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain();
+            osc.type = 'sawtooth'; osc.frequency.setValueAtTime(190, now); osc.frequency.exponentialRampToValueAtTime(110, now + 0.18);
+            gain.gain.setValueAtTime(0.08, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+            osc.connect(gain).connect(audioCtx.destination); osc.start(now); osc.stop(now + 0.2);
+          } else if (type === 'success') {
+            [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+              const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain();
+              osc.type = 'triangle'; const t = now + idx * 0.075;
+              osc.frequency.setValueAtTime(freq, t); gain.gain.setValueAtTime(0.09, t); gain.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
+              osc.connect(gain).connect(audioCtx.destination); osc.start(t); osc.stop(t + 0.36);
+            });
+          }
+        } catch (e) {}
+      }
+
+      // Toast Notifications
+      function showToast(message, type = 'info') {
+        const container = document.getElementById('toast-container');
+        if (!container) return;
+        const colors = {
+          success: 'bg-emerald-950/95 border-emerald-400/60 text-emerald-100',
+          error: 'bg-rose-950/95 border-rose-400/60 text-rose-100',
+          warning: 'bg-amber-950/95 border-amber-400/60 text-amber-100',
+          info: 'bg-stadium/95 border-cyanGlow/50 text-slate-100'
+        };
+        const icons = { success: 'check-circle-2', error: 'alert-octagon', warning: 'alert-triangle', info: 'info' };
+        const el = document.createElement('div');
+        el.className = `pointer-events-auto flex items-start gap-2.5 px-4 py-3 rounded-2xl border shadow-2xl backdrop-blur-xl text-xs sm:text-sm font-medium anim-fade-in ${colors[type] || colors.info}`;
+        el.innerHTML = `<i data-lucide="${icons[type] || 'info'}" class="w-4 h-4 mt-0.5 shrink-0"></i><span class="flex-1 leading-snug">${escapeHtml(message)}</span>`;
+        container.appendChild(el);
+        if (window.lucide) lucide.createIcons({ root: el });
+        setTimeout(() => {
+          el.style.transition = 'opacity 0.25s ease, transform 0.25s ease';
+          el.style.opacity = '0';
+          el.style.transform = 'translateX(12px)';
+          setTimeout(() => el.remove(), 260);
+        }, 4000);
+      }
+
+      async function copyText(text) {
+        try {
+          if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(text);
+            return true;
+          }
+        } catch (e) {}
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          const ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+          return ok;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function renderFormattedTitle(title) {
+        const parts = String(title || 'IEM eFootball Cup').trim().split(/\s+/);
+        if (parts.length >= 3) {
+          return `${escapeHtml(parts[0])} <span class="gold-gradient">${escapeHtml(parts.slice(1, -1).join(' '))}</span> ${escapeHtml(parts[parts.length - 1])}`;
+        }
+        if (parts.length === 2) {
+          return `${escapeHtml(parts[0])} <span class="gold-gradient">${escapeHtml(parts[1])}</span>`;
+        }
+        return `<span class="gold-gradient">${escapeHtml(parts[0])}</span>`;
+      }
+
+      function getPublicShareUrl(settings) {
+        if (settings.publicShareUrl && settings.publicShareUrl.trim()) {
+          return settings.publicShareUrl.trim();
+        }
+        if (/^https?:$/i.test(window.location.protocol)) {
+          return window.location.origin + window.location.pathname;
+        }
+        const gh = SITE_CONFIG.github || {};
+        if (gh.owner && gh.repo) {
+          return `https://${gh.owner}.github.io/${gh.repo}/`;
+        }
+        return window.location.href.split('?')[0].split('#')[0];
+      }
+
+      function renderBrandingAndTracker() {
+        const settings = getActiveSettings();
+        const registry = getActiveRegistry();
+        const maxTeams = Number(settings.maxTeams) > 0 ? Number(settings.maxTeams) : 48;
+        const count = registry.count;
+        const remaining = Math.max(0, maxTeams - count);
+        const pct = Math.min(100, (count / maxTeams) * 100);
+
+        // Nav & Hero text
+        document.getElementById('nav-brand-label').textContent = `${settings.collegeName} × ${settings.clanName}`;
+        document.getElementById('hero-title').innerHTML = renderFormattedTitle(settings.tournamentTitle);
+        document.getElementById('hero-subtitle').innerHTML = `In Association with ${escapeHtml(settings.collegeName)} × ${escapeHtml(settings.clanName)} <span class="text-cyanGlow mx-1.5">•</span> <span class="text-gold">Managed by ${escapeHtml(settings.clanName)}</span>`;
+        document.getElementById('footer-text').textContent = `${settings.tournamentTitle} — LAN Tournament • In Association with ${settings.collegeName} × ${settings.clanName} • Managed by ${settings.clanName}`;
+        document.title = `${settings.tournamentTitle} — LAN Tournament Registration | Managed by ${settings.clanName}`;
+
+        // Logos
+        const collegeEl = document.getElementById('hero-college-content');
+        if (settings.collegeLogo && settings.collegeLogo.dataUrl) {
+          collegeEl.innerHTML = `<img src="${escapeHtml(settings.collegeLogo.dataUrl)}" alt="${escapeHtml(settings.collegeName)} Logo" class="w-full h-full object-contain rounded-xl" />`;
+        } else {
+          collegeEl.innerHTML = DEFAULT_COLLEGE_SVG;
+        }
+
+        const clanEl = document.getElementById('hero-clan-content');
+        if (settings.clanLogo && settings.clanLogo.dataUrl) {
+          clanEl.innerHTML = `<img src="${escapeHtml(settings.clanLogo.dataUrl)}" alt="${escapeHtml(settings.clanName)} Logo" class="w-full h-full object-contain rounded-xl" />`;
+        } else {
+          clanEl.innerHTML = DEFAULT_CLAN_SVG;
+        }
+
+        // Tracker bar
+        document.getElementById('tracker-text').textContent = `${count} / ${maxTeams} Teams Registered`;
+        document.getElementById('tracker-bar').style.width = `${pct}%`;
+
+        const pill = document.getElementById('tracker-pill');
+        const closedBanner = document.getElementById('closed-banner');
+        const regForm = document.getElementById('reg-form');
+        const isClosed = settings.registrationOpen === false;
+        const isFull = count >= maxTeams;
+
+        if (isFull || isClosed) {
+          pill.className = 'inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-[11px] font-semibold uppercase tracking-wider bg-crimson/20 border border-crimson/50 text-rose-200 w-fit';
+          pill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-crimson"></span> ${isFull ? 'Slots Full' : 'Closed'}`;
+          closedBanner.classList.remove('hidden');
+          regForm.classList.add('hidden');
+          document.getElementById('closed-banner-title').textContent = isFull
+            ? `Registration Closed — ${count} / ${maxTeams} Slots Filled`
+            : 'Registration Temporarily Closed';
+        } else {
+          const isAlmostFull = remaining <= 8;
+          pill.className = isAlmostFull
+            ? 'inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-[11px] font-semibold uppercase tracking-wider bg-amber-500/20 border border-amber-400/50 text-amber-200 w-fit'
+            : 'inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-[11px] font-semibold uppercase tracking-wider bg-emerald-500/15 border border-emerald-400/50 text-emerald-300 w-fit';
+          pill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${isAlmostFull ? 'bg-amber-400' : 'bg-emerald-400'} animate-pulse"></span> ${remaining} Slot${remaining === 1 ? '' : 's'} Left`;
+          closedBanner.classList.add('hidden');
+          regForm.classList.remove('hidden');
+        }
+
+        // Public Share Link Box
+        const liveUrl = getPublicShareUrl(settings);
+        document.getElementById('public-share-url-input').value = liveUrl;
+        document.getElementById('local-file-share-hint').classList.toggle('hidden', !liveUrl.startsWith('file://'));
+
+        const waMsg = `🏆 *${settings.tournamentTitle}* (${settings.collegeName} × ${settings.clanName})\n\nRegister your 5-player eFootball squad now! Only *${remaining}* of ${maxTeams} slots remaining.\n\n👉 Register here:\n${liveUrl}`;
+        document.getElementById('btn-share-whatsapp').href = `https://wa.me/?text=${encodeURIComponent(waMsg)}`;
+      }
+
+      // Build 5 Player Roster Cards
+      function buildPlayerCards() {
+        const grid = document.getElementById('players-grid');
+        grid.innerHTML = '';
+
+        PLAYER_ROLES.forEach((role, idx) => {
+          const isCaptain = idx === 0;
+          const card = document.createElement('div');
+          card.id = `player-card-${idx}`;
+          card.className = 'tilt-card glass rounded-2xl p-4 sm:p-5 border border-white/10 flex flex-col gap-3.5 relative';
+          card.innerHTML = `
+            <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-white/10">
+              <div class="flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg ${isCaptain ? 'bg-gold/20 border-gold/60 text-gold' : 'bg-cyanGlow/15 border-cyanGlow/40 text-cyanGlow'} border flex items-center justify-center font-orbitron font-bold text-xs">${idx + 1}</span>
+                <span class="font-display font-bold text-lg uppercase tracking-wide ${isCaptain ? 'text-gold' : 'text-white'}">${isCaptain ? 'Captain ★' : role}</span>
+              </div>
+              <span id="p-status-${idx}" class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-white/5 border border-white/10 text-slate-400">Empty</span>
+            </div>
+
+            <div>
+              <label for="p-name-${idx}" class="block text-[11px] font-bold uppercase tracking-wider text-slate-300 mb-1">Full Name <span class="text-crimson">*</span></label>
+              <input id="p-name-${idx}" type="text" maxlength="60" placeholder="e.g., Arjun Sen" autocomplete="off"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian/90 border border-white/15 text-white text-sm font-medium placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyanGlow/50 transition" />
+              <p id="err-p-name-${idx}" class="hidden mt-1 text-[11px] text-rose-400 font-medium" role="alert"></p>
+            </div>
+
+            <div>
+              <label for="p-phone-${idx}" class="block text-[11px] font-bold uppercase tracking-wider text-slate-300 mb-1">Mobile Number <span class="text-crimson">*</span></label>
+              <input id="p-phone-${idx}" type="tel" inputmode="numeric" maxlength="16" placeholder="10-digit mobile number" autocomplete="off"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian/90 border border-white/15 text-white text-sm font-medium font-mono placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyanGlow/50 transition" />
+              <p id="err-p-phone-${idx}" class="hidden mt-1 text-[11px] text-rose-400 font-medium" role="alert"></p>
+            </div>
+
+            <div>
+              <label for="p-ign-${idx}" class="block text-[11px] font-bold uppercase tracking-wider text-slate-300 mb-1">eFootball IGN <span class="text-crimson">*</span></label>
+              <input id="p-ign-${idx}" type="text" maxlength="40" placeholder="In-Game Name" autocomplete="off"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian/90 border border-white/15 text-white text-sm font-medium placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyanGlow/50 transition" />
+              <p id="err-p-ign-${idx}" class="hidden mt-1 text-[11px] text-rose-400 font-medium" role="alert"></p>
+            </div>
+          `;
+          grid.appendChild(card);
+
+          ['name', 'phone', 'ign'].forEach((field) => {
+            const input = card.querySelector(`#p-${field}-${idx}`);
+            input.addEventListener('input', () => updateRosterStatus());
+            input.addEventListener('blur', () => {
+              validatePlayerPhoneLive(idx);
+              updateRosterStatus();
+            });
+          });
+
+          card.addEventListener('mousemove', (e) => {
+            if (window.innerWidth < 1024) return;
+            const r = card.getBoundingClientRect();
+            const dx = (e.clientX - r.left) / r.width - 0.5;
+            const dy = (e.clientY - r.top) / r.height - 0.5;
+            card.style.transform = `perspective(700px) rotateY(${dx * 4}deg) rotateX(${-dy * 4}deg)`;
+          });
+          card.addEventListener('mouseleave', () => { card.style.transform = ''; });
+        });
+      }
+
+      function setError(id, msg) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (msg) { el.textContent = msg; el.classList.remove('hidden'); }
+        else { el.textContent = ''; el.classList.add('hidden'); }
+      }
+
+      function validateTeamNameLive() {
+        const input = document.getElementById('team-name-input');
+        const icon = document.getElementById('team-name-status-icon');
+        const raw = input.value.trim();
+        if (!raw) {
+          setError('err-team-name', '');
+          icon.classList.add('hidden');
+          return false;
+        }
+        if (raw.length < 2) {
+          setError('err-team-name', 'Team name must be at least 2 characters.');
+          icon.innerHTML = '<i data-lucide="x-circle" class="w-4 h-4 text-rose-400"></i>';
+          icon.classList.remove('hidden');
+          if (window.lucide) lucide.createIcons({ root: icon });
+          return false;
+        }
+        const key = normalizeTeamName(raw);
+        const reg = getActiveRegistry();
+        if (reg.teamNames.has(key)) {
+          setError('err-team-name', 'This team name is already registered. Please choose a unique name.');
+          icon.innerHTML = '<i data-lucide="x-circle" class="w-4 h-4 text-rose-400"></i>';
+          icon.classList.remove('hidden');
+          if (window.lucide) lucide.createIcons({ root: icon });
+          return false;
+        }
+        setError('err-team-name', '');
+        icon.innerHTML = '<i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>';
+        icon.classList.remove('hidden');
+        if (window.lucide) lucide.createIcons({ root: icon });
+        return true;
+      }
+
+      function validatePlayerPhoneLive(idx) {
+        const raw = document.getElementById(`p-phone-${idx}`).value.trim();
+        if (!raw) { setError(`err-p-phone-${idx}`, ''); return true; }
+        const norm = normalizePhone(raw);
+        if (norm.length !== 10) {
+          setError(`err-p-phone-${idx}`, 'Enter a valid 10-digit mobile number.');
+          return false;
+        }
+        for (let j = 0; j < 5; j++) {
+          if (j === idx) continue;
+          const otherNorm = normalizePhone(document.getElementById(`p-phone-${j}`).value);
+          if (otherNorm && otherNorm === norm) {
+            setError(`err-p-phone-${idx}`, `Duplicate mobile number inside this team (matches Player ${j + 1}).`);
+            return false;
+          }
+        }
+        const reg = getActiveRegistry();
+        if (reg.phoneHashes.has(sha256Hex(norm))) {
+          setError(`err-p-phone-${idx}`, 'This mobile number is already registered with another team.');
+          return false;
+        }
+        setError(`err-p-phone-${idx}`, '');
+        return true;
+      }
+
+      function updateRosterStatus() {
+        let readyCount = 0;
+        const phoneCounts = {};
+        const reg = getActiveRegistry();
+
+        for (let i = 0; i < 5; i++) {
+          const norm = normalizePhone(document.getElementById(`p-phone-${i}`).value);
+          if (norm.length === 10) phoneCounts[norm] = (phoneCounts[norm] || 0) + 1;
+        }
+
+        for (let i = 0; i < 5; i++) {
+          const name = document.getElementById(`p-name-${i}`).value.trim();
+          const phoneRaw = document.getElementById(`p-phone-${i}`).value.trim();
+          const phone = normalizePhone(phoneRaw);
+          const ign = document.getElementById(`p-ign-${i}`).value.trim();
+          const card = document.getElementById(`player-card-${i}`);
+          const badge = document.getElementById(`p-status-${i}`);
+
+          card.classList.remove('card-ready', 'card-draft', 'card-error');
+
+          const isEmpty = !name && !phoneRaw && !ign;
+          const isPhoneDupIntra = phone.length === 10 && phoneCounts[phone] > 1;
+          const isPhoneDupCross = phone.length === 10 && reg.phoneHashes.has(sha256Hex(phone));
+
+          if (phoneRaw && phone.length === 10 && (isPhoneDupIntra || isPhoneDupCross)) {
+            card.classList.add('card-error');
+            badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-crimson/20 border border-crimson/50 text-rose-200';
+            badge.textContent = 'Duplicate';
+            setError(`err-p-phone-${i}`, isPhoneDupCross
+              ? 'This mobile number is already registered with another team.'
+              : 'Duplicate mobile number inside this team.');
+          } else if (name.length >= 2 && phone.length === 10 && ign.length >= 2) {
+            readyCount++;
+            card.classList.add('card-ready');
+            badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-500/20 border border-emerald-400/60 text-emerald-300';
+            badge.textContent = 'Ready';
+            setError(`err-p-name-${i}`, '');
+            setError(`err-p-phone-${i}`, '');
+            setError(`err-p-ign-${i}`, '');
+          } else if (!isEmpty) {
+            card.classList.add('card-draft');
+            badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-cyanGlow/15 border border-cyanGlow/40 text-cyanGlow';
+            badge.textContent = 'Draft';
+            if (phone.length === 10) setError(`err-p-phone-${i}`, '');
+          } else {
+            badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-white/5 border border-white/10 text-slate-400';
+            badge.textContent = 'Empty';
+          }
+        }
+
+        const badge = document.getElementById('roster-ready-badge');
+        badge.textContent = `${readyCount}/5 READY`;
+        badge.className = readyCount === 5
+          ? 'px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-emerald-500/20 border border-emerald-400/60 text-emerald-300 w-fit'
+          : 'px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-white/5 border border-white/15 text-slate-300 w-fit';
+      }
+
+      function compressImageFile(file, maxDim = 280) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onerror = () => reject(new Error('Failed to read image file.'));
+          reader.onload = () => {
+            const img = new Image();
+            img.onerror = () => reject(new Error('Invalid image file.'));
+            img.onload = () => {
+              let w = img.width, h = img.height;
+              if (w > maxDim || h > maxDim) {
+                if (w >= h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+                else { w = Math.round((w * maxDim) / h); h = maxDim; }
+              }
+              const canvas = document.createElement('canvas');
+              canvas.width = w; canvas.height = h;
+              const ctx = canvas.getContext('2d');
+              ctx.clearRect(0, 0, w, h);
+              ctx.drawImage(img, 0, 0, w, h);
+              let outType = file.type === 'image/png' ? 'image/png' : 'image/jpeg';
+              let dataUrl = outType === 'image/png' ? canvas.toDataURL('image/png') : canvas.toDataURL('image/jpeg', 0.8);
+              if (outType === 'image/png' && dataUrl.length > 75000) {
+                ctx.globalCompositeOperation = 'destination-over';
+                ctx.fillStyle = '#0b1120';
+                ctx.fillRect(0, 0, w, h);
+                outType = 'image/jpeg';
+                dataUrl = canvas.toDataURL('image/jpeg', 0.78);
+              }
+              resolve({ dataUrl, type: outType, size: Math.round((dataUrl.length * 3) / 4) });
+            };
+            img.src = reader.result;
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      function readPdfAsDataUrl(file) {
+        return new Promise((resolve, reject) => {
+          if (file.size > MAX_PDF_BYTES) {
+            reject(new Error('PDF logo must be 500 KB or smaller.'));
+            return;
+          }
+          const reader = new FileReader();
+          reader.onerror = () => reject(new Error('Failed to read PDF file.'));
+          reader.onload = () => resolve({ dataUrl: reader.result, type: 'application/pdf', size: file.size });
+          reader.readAsDataURL(file);
+        });
+      }
+
+      async function handleLogoFile(file) {
+        if (!file) return;
+        const ext = (file.name.split('.').pop() || '').toLowerCase();
+        const isPdf = file.type === 'application/pdf' || ext === 'pdf';
+        const isImg = file.type === 'image/png' || file.type === 'image/jpeg' || ['png', 'jpg', 'jpeg'].includes(ext);
+        if (!isPdf && !isImg) {
+          playSfx('error');
+          setError('err-team-logo', 'Only PDF, PNG, or JPEG/JPG files are allowed.');
+          return;
+        }
+        try {
+          const processed = isPdf ? await readPdfAsDataUrl(file) : await compressImageFile(file, 280);
+          currentLogo = { dataUrl: processed.dataUrl, name: file.name, type: processed.type, size: processed.size };
+          setError('err-team-logo', '');
+          renderLogoPreview();
+          playSfx('click');
+        } catch (err) {
+          playSfx('error');
+          setError('err-team-logo', err.message || 'Could not process logo file.');
+        }
+      }
+
+      function renderLogoPreview() {
+        const dropzone = document.getElementById('logo-dropzone');
+        const box = document.getElementById('logo-preview-box');
+        const thumb = document.getElementById('logo-preview-thumb');
+        if (!currentLogo) {
+          dropzone.classList.remove('hidden');
+          box.classList.add('hidden');
+          return;
+        }
+        dropzone.classList.add('hidden');
+        box.classList.remove('hidden');
+        document.getElementById('logo-meta-name').textContent = currentLogo.name;
+        const label = currentLogo.type === 'application/pdf' ? 'PDF Document' : (currentLogo.type === 'image/png' ? 'PNG Image' : 'JPEG Image');
+        document.getElementById('logo-meta-info').textContent = `${label} • ${formatBytes(currentLogo.size)}`;
+        if (currentLogo.type === 'application/pdf') {
+          thumb.innerHTML = `<div class="flex flex-col items-center justify-center text-rose-400"><i data-lucide="file-text" class="w-7 h-7"></i><span class="text-[9px] font-bold mt-0.5">PDF</span></div>`;
+          if (window.lucide) lucide.createIcons({ root: thumb });
+        } else {
+          thumb.innerHTML = `<img src="${escapeHtml(currentLogo.dataUrl)}" alt="Team logo preview" class="w-full h-full object-contain rounded-lg" />`;
+        }
+      }
+
+      function setSubmitBusy(busy) {
+        isSubmitting = busy;
+        const btn = document.getElementById('submit-team-btn');
+        const text = document.getElementById('submit-btn-text');
+        btn.disabled = busy;
+        text.textContent = busy ? 'Registering Squad...' : 'Submit Team Registration';
+      }
+
+      // Form Submission (Atomic Firestore Transaction when online, Local fallback otherwise)
+      async function handleFormSubmit(e) {
+        e.preventDefault();
+        if (isSubmitting) return;
+
+        const settings = getActiveSettings();
+        const registry = getActiveRegistry();
+        const maxTeams = Number(settings.maxTeams) > 0 ? Number(settings.maxTeams) : 48;
+
+        if (settings.registrationOpen === false) {
+          showToast('Registration is currently closed.', 'error');
+          playSfx('error');
+          renderBrandingAndTracker();
+          return;
+        }
+        if (registry.count >= maxTeams) {
+          showToast(`All ${maxTeams} team slots are filled.`, 'error');
+          playSfx('error');
+          renderBrandingAndTracker();
+          return;
+        }
+
+        let firstInvalidEl = null;
+        let hasError = false;
+
+        const teamNameInput = document.getElementById('team-name-input');
+        const teamName = teamNameInput.value.trim().replace(/\s+/g, ' ');
+        const teamNameKey = normalizeTeamName(teamName);
+
+        if (!teamName || teamName.length < 2) {
+          setError('err-team-name', 'Please enter your team name (at least 2 characters).');
+          firstInvalidEl = firstInvalidEl || teamNameInput;
+          hasError = true;
+        } else if (registry.teamNames.has(teamNameKey)) {
+          setError('err-team-name', 'This team name is already registered. Choose a unique team name.');
+          firstInvalidEl = firstInvalidEl || teamNameInput;
+          hasError = true;
+        } else {
+          setError('err-team-name', '');
+        }
+
+        if (!currentLogo) {
+          setError('err-team-logo', 'Please upload your team logo (PDF, PNG, or JPEG).');
+          firstInvalidEl = firstInvalidEl || document.getElementById('logo-dropzone');
+          hasError = true;
+        } else {
+          setError('err-team-logo', '');
+        }
+
+        const seenInTeam = new Map();
+        const players = [];
+        const phoneHashes = [];
+
+        for (let i = 0; i < 5; i++) {
+          const nameEl = document.getElementById(`p-name-${i}`);
+          const phoneEl = document.getElementById(`p-phone-${i}`);
+          const ignEl = document.getElementById(`p-ign-${i}`);
+
+          const pName = nameEl.value.trim().replace(/\s+/g, ' ');
+          const pPhoneNorm = normalizePhone(phoneEl.value);
+          const pPhoneHash = pPhoneNorm.length === 10 ? sha256Hex(pPhoneNorm) : '';
+          const pIgn = ignEl.value.trim();
+
+          if (pName.length < 2) {
+            setError(`err-p-name-${i}`, 'Enter player full name (min 2 characters).');
+            firstInvalidEl = firstInvalidEl || nameEl;
+            hasError = true;
+          } else { setError(`err-p-name-${i}`, ''); }
+
+          if (pPhoneNorm.length !== 10) {
+            setError(`err-p-phone-${i}`, 'Enter a valid 10-digit mobile number.');
+            firstInvalidEl = firstInvalidEl || phoneEl;
+            hasError = true;
+          } else if (seenInTeam.has(pPhoneNorm)) {
+            setError(`err-p-phone-${i}`, `Duplicate mobile number (same as Player ${seenInTeam.get(pPhoneNorm) + 1}).`);
+            firstInvalidEl = firstInvalidEl || phoneEl;
+            hasError = true;
+          } else if (registry.phoneHashes.has(pPhoneHash)) {
+            setError(`err-p-phone-${i}`, 'This mobile number is already registered with another team.');
+            firstInvalidEl = firstInvalidEl || phoneEl;
+            hasError = true;
+          } else {
+            setError(`err-p-phone-${i}`, '');
+            seenInTeam.set(pPhoneNorm, i);
+          }
+
+          if (pIgn.length < 2) {
+            setError(`err-p-ign-${i}`, 'Enter eFootball IGN (min 2 characters).');
+            firstInvalidEl = firstInvalidEl || ignEl;
+            hasError = true;
+          } else { setError(`err-p-ign-${i}`, ''); }
+
+          players.push({ role: PLAYER_ROLES[i], name: pName, phone: pPhoneNorm, ign: pIgn });
+          phoneHashes.push(pPhoneHash);
+        }
+
+        updateRosterStatus();
+
+        if (hasError) {
+          playSfx('error');
+          showToast('Please fix the highlighted fields before submitting.', 'error');
+          if (firstInvalidEl) {
+            firstInvalidEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            firstInvalidEl.classList.remove('shake'); void firstInvalidEl.offsetWidth; firstInvalidEl.classList.add('shake');
+            if (typeof firstInvalidEl.focus === 'function') firstInvalidEl.focus();
+          }
+          return;
+        }
+
+        const nowIso = new Date().toISOString();
+        let newTeam = null;
+
+        if (syncMode === 'firebase' && firestoreDb) {
+          setSubmitBusy(true);
+          try {
+            const settingsRef = firestoreDb.collection('iem_cup').doc('settings');
+            const regRef = firestoreDb.collection('iem_cup').doc('public_registry');
+
+            newTeam = await firestoreDb.runTransaction(async (tx) => {
+              const sSnap = await tx.get(settingsRef);
+              const rSnap = await tx.get(regRef);
+
+              const liveSettings = sSnap.exists ? Object.assign(getDefaultSettings(), sSnap.data()) : getActiveSettings();
+              const liveMax = Number(liveSettings.maxTeams) > 0 ? Number(liveSettings.maxTeams) : 48;
+              if (liveSettings.registrationOpen === false) throw new Error('CLOSED');
+
+              const liveReg = rSnap.exists
+                ? rSnap.data()
+                : { count: 0, usedSlots: [], teamNames: [], phoneHashes: [] };
+
+              const teamNamesArr = Array.isArray(liveReg.teamNames) ? liveReg.teamNames.slice() : [];
+              const phoneHashesArr = Array.isArray(liveReg.phoneHashes) ? liveReg.phoneHashes.slice() : [];
+              const usedSlotsArr = Array.isArray(liveReg.usedSlots) ? liveReg.usedSlots.map(Number) : [];
+              const currentCount = Number(liveReg.count) || teamNamesArr.length;
+
+              if (currentCount >= liveMax) throw new Error('FULL');
+              if (teamNamesArr.includes(teamNameKey)) throw new Error('TEAM_TAKEN');
+              for (let i = 0; i < 5; i++) {
+                if (phoneHashesArr.includes(phoneHashes[i])) throw new Error(`PHONE_TAKEN:${i}`);
+              }
+
+              const usedSet = new Set(usedSlotsArr);
+              let nextSlot = 1;
+              while (usedSet.has(nextSlot) && nextSlot <= liveMax) nextSlot++;
+              if (nextSlot > liveMax) throw new Error('FULL');
+
+              const passId = generatePassId(nextSlot);
+              const teamObj = {
+                id: passId,
+                regNumber: nextSlot,
+                teamName,
+                teamNameKey,
+                logo: { ...currentLogo },
+                players,
+                createdAt: nowIso,
+                updatedAt: nowIso
+              };
+
+              teamNamesArr.push(teamNameKey);
+              phoneHashes.forEach((h) => phoneHashesArr.push(h));
+              usedSlotsArr.push(nextSlot);
+
+              tx.set(firestoreDb.collection('teams').doc(passId), teamObj);
+              tx.set(regRef, {
+                count: currentCount + 1,
+                usedSlots: usedSlotsArr,
+                teamNames: teamNamesArr,
+                phoneHashes: phoneHashesArr,
+                updatedAt: nowIso
+              });
+              return teamObj;
+            });
+          } catch (err) {
+            setSubmitBusy(false);
+            playSfx('error');
+            const code = String(err && err.message || '');
+            if (code === 'CLOSED') {
+              showToast('Registration was just closed by the organizers.', 'error');
+            } else if (code === 'FULL') {
+              showToast('All tournament slots were just filled.', 'error');
+            } else if (code === 'TEAM_TAKEN') {
+              setError('err-team-name', 'This team name was just registered by another squad.');
+              showToast('Team name is already taken. Choose another.', 'error');
+            } else if (code.startsWith('PHONE_TAKEN:')) {
+              const idx = parseInt(code.split(':')[1], 10);
+              setError(`err-p-phone-${idx}`, 'This mobile number is already registered with another team.');
+              showToast(`Player ${idx + 1}'s mobile number is already registered.`, 'error');
+            } else {
+              console.error(err);
+              showToast('Could not submit registration right now. Check connection and retry.', 'error');
+            }
+            return;
+          }
+          setSubmitBusy(false);
+        } else {
+          // Local browser fallback (syncs instantaneously across same-origin tabs)
+          const teams = loadLocalTeams();
+          const usedSlots = new Set(registry.usedSlots);
+          let nextSlot = 1;
+          while (usedSlots.has(nextSlot) && nextSlot <= maxTeams) nextSlot++;
+          if (nextSlot > maxTeams) nextSlot = teams.length + 1;
+
+          newTeam = {
+            id: generatePassId(nextSlot),
+            regNumber: nextSlot,
+            teamName,
+            teamNameKey,
+            logo: { ...currentLogo },
+            players,
+            createdAt: nowIso,
+            updatedAt: nowIso
+          };
+
+          teams.push(newTeam);
+          const result = saveLocalTeams(teams);
+          if (!result.ok) {
+            playSfx('error');
+            showToast(result.error, 'error');
+            return;
+          }
+        }
+
+        playSfx('success');
+        launchConfetti();
+        showToast(`Team "${teamName}" registered successfully! Slot #${newTeam.regNumber}.`, 'success');
+
+        document.getElementById('reg-form').reset();
+        document.getElementById('team-name-status-icon').classList.add('hidden');
+        currentLogo = null;
+        renderLogoPreview();
+        updateRosterStatus();
+        renderBrandingAndTracker();
+
+        openPassModal(newTeam, false);
+      }
+
+      // =====================================================================
+      // DIGITAL ENTRY PASS CANVAS RENDERER
+      // =====================================================================
+      function loadImageSafe(src) {
+        return new Promise((resolve) => {
+          if (!src) return resolve(null);
+          const img = new Image();
+          img.onload = () => resolve(img);
+          img.onerror = () => resolve(null);
+          img.src = src;
+        });
+      }
+
+      function svgToDataUrl(svgString) {
+        return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgString.trim());
+      }
+
+      function drawImageContain(ctx, img, x, y, w, h) {
+        if (!img || !img.width || !img.height) return;
+        const scale = Math.min(w / img.width, h / img.height);
+        const dw = img.width * scale;
+        const dh = img.height * scale;
+        ctx.drawImage(img, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
+      }
+
+      function drawRoundedRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.lineTo(x + w - r, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+        ctx.lineTo(x + w, y + h - r);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        ctx.lineTo(x + r, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+        ctx.lineTo(x, y + r);
+        ctx.quadraticCurveTo(x, y, x + r, y);
+        ctx.closePath();
+      }
+
+      async function renderPassCanvas(team, isSample) {
+        const canvas = document.getElementById('pass-canvas');
+        const ctx = canvas.getContext('2d');
+        const W = 900, H = 1240;
+        canvas.width = W; canvas.height = H;
+
+        const settings = getActiveSettings();
+        const maxTeams = Number(settings.maxTeams) > 0 ? Number(settings.maxTeams) : 48;
+
+        const bg = ctx.createLinearGradient(0, 0, W, H);
+        bg.addColorStop(0, '#070b18'); bg.addColorStop(0.5, '#0b1224'); bg.addColorStop(1, '#050811');
+        ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+
+        const g1 = ctx.createRadialGradient(130, 120, 10, 130, 120, 360);
+        g1.addColorStop(0, 'rgba(239, 68, 68, 0.28)'); g1.addColorStop(1, 'rgba(239, 68, 68, 0)');
+        ctx.fillStyle = g1; ctx.fillRect(0, 0, W, H);
+
+        const g2 = ctx.createRadialGradient(780, 140, 10, 780, 140, 380);
+        g2.addColorStop(0, 'rgba(245, 197, 66, 0.25)'); g2.addColorStop(1, 'rgba(245, 197, 66, 0)');
+        ctx.fillStyle = g2; ctx.fillRect(0, 0, W, H);
+
+        const g3 = ctx.createRadialGradient(450, 1120, 10, 450, 1120, 400);
+        g3.addColorStop(0, 'rgba(0, 240, 255, 0.16)'); g3.addColorStop(1, 'rgba(0, 240, 255, 0)');
+        ctx.fillStyle = g3; ctx.fillRect(0, 0, W, H);
+
+        ctx.strokeStyle = 'rgba(0, 240, 255, 0.04)'; ctx.lineWidth = 1;
+        for (let x = 0; x <= W; x += 45) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+        for (let y = 0; y <= H; y += 45) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+
+        drawRoundedRect(ctx, 28, 28, W - 56, H - 56, 36);
+        const frameGrad = ctx.createLinearGradient(0, 0, W, H);
+        frameGrad.addColorStop(0, '#ef4444'); frameGrad.addColorStop(0.5, '#f5c542'); frameGrad.addColorStop(1, '#00f0ff');
+        ctx.strokeStyle = frameGrad; ctx.lineWidth = 4; ctx.stroke();
+
+        drawRoundedRect(ctx, 60, 56, W - 120, 8, 4);
+        ctx.fillStyle = frameGrad; ctx.fill();
+
+        const collegeSrc = (settings.collegeLogo && settings.collegeLogo.dataUrl) ? settings.collegeLogo.dataUrl : svgToDataUrl(DEFAULT_COLLEGE_SVG);
+        const clanSrc = (settings.clanLogo && settings.clanLogo.dataUrl) ? settings.clanLogo.dataUrl : svgToDataUrl(DEFAULT_CLAN_SVG);
+        const teamImgSrc = (team.logo && team.logo.type !== 'application/pdf') ? team.logo.dataUrl : null;
+
+        const [collegeImg, clanImg, teamImg] = await Promise.all([
+          loadImageSafe(collegeSrc), loadImageSafe(clanSrc), loadImageSafe(teamImgSrc)
+        ]);
+
+        drawRoundedRect(ctx, 305, 92, 108, 108, 22);
+        ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 3; ctx.stroke();
+        if (collegeImg) drawImageContain(ctx, collegeImg, 315, 102, 88, 88);
+
+        ctx.fillStyle = '#00f0ff'; ctx.font = 'bold 34px Orbitron, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('×', 450, 158);
+
+        drawRoundedRect(ctx, 487, 92, 108, 108, 22);
+        ctx.fillStyle = '#111827'; ctx.fill(); ctx.strokeStyle = '#f5c542'; ctx.lineWidth = 3; ctx.stroke();
+        if (clanImg) drawImageContain(ctx, clanImg, 497, 102, 88, 88);
+
+        ctx.textAlign = 'center'; ctx.fillStyle = '#ffffff';
+        ctx.font = '900 40px Orbitron, sans-serif';
+        ctx.fillText(String(settings.tournamentTitle || 'IEM eFootball Cup').toUpperCase(), W / 2, 255);
+        ctx.fillStyle = '#f5c542'; ctx.font = 'bold 20px Rajdhani, sans-serif';
+        ctx.fillText(`OFFICIAL DIGITAL ENTRY PASS  •  MANAGED BY ${String(settings.clanName).toUpperCase()}`, W / 2, 290);
+
+        drawRoundedRect(ctx, 72, 322, 360, 74, 16);
+        ctx.fillStyle = 'rgba(0, 240, 255, 0.09)'; ctx.fill(); ctx.strokeStyle = 'rgba(0, 240, 255, 0.45)'; ctx.lineWidth = 2; ctx.stroke();
+        ctx.fillStyle = '#94a3b8'; ctx.font = 'bold 14px Inter, sans-serif'; ctx.fillText('PASS ID', 252, 350);
+        ctx.fillStyle = '#00f0ff'; ctx.font = 'bold 25px Orbitron, sans-serif'; ctx.fillText(team.id, 252, 381);
+
+        drawRoundedRect(ctx, 468, 322, 360, 74, 16);
+        ctx.fillStyle = 'rgba(245, 197, 66, 0.1)'; ctx.fill(); ctx.strokeStyle = 'rgba(245, 197, 66, 0.5)'; ctx.lineWidth = 2; ctx.stroke();
+        ctx.fillStyle = '#94a3b8'; ctx.font = 'bold 14px Inter, sans-serif'; ctx.fillText('SLOT ALLOCATION', 648, 350);
+        ctx.fillStyle = '#fde047'; ctx.font = 'bold 25px Orbitron, sans-serif'; ctx.fillText(`SLOT #${team.regNumber} / ${maxTeams}`, 648, 381);
+
+        drawRoundedRect(ctx, 72, 424, W - 144, 152, 24);
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.9)'; ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,0.12)'; ctx.lineWidth = 2; ctx.stroke();
+
+        drawRoundedRect(ctx, 100, 448, 104, 104, 20);
+        ctx.fillStyle = '#060913'; ctx.fill(); ctx.strokeStyle = '#f5c542'; ctx.lineWidth = 2.5; ctx.stroke();
+        if (teamImg) {
+          ctx.save(); drawRoundedRect(ctx, 104, 452, 96, 96, 16); ctx.clip();
+          drawImageContain(ctx, teamImg, 104, 452, 96, 96); ctx.restore();
+        } else {
+          ctx.fillStyle = '#f5c542'; ctx.font = 'bold 26px Orbitron, sans-serif'; ctx.textAlign = 'center';
+          const abbr = team.teamName.split(/\s+/).map(w => w[0]).join('').slice(0, 3).toUpperCase();
+          ctx.fillText(abbr || 'FC', 152, 509);
+        }
+
+        ctx.textAlign = 'left'; ctx.fillStyle = '#94a3b8'; ctx.font = 'bold 15px Inter, sans-serif'; ctx.fillText('REGISTERED SQUAD', 230, 480);
+        ctx.fillStyle = '#ffffff'; let teamFontSize = 36; const displayName = team.teamName.toUpperCase();
+        ctx.font = `900 ${teamFontSize}px Orbitron, sans-serif`;
+        while (ctx.measureText(displayName).width > 560 && teamFontSize > 20) {
+          teamFontSize -= 2; ctx.font = `900 ${teamFontSize}px Orbitron, sans-serif`;
+        }
+        ctx.fillText(displayName, 230, 524);
+        ctx.fillStyle = '#34d399'; ctx.font = 'bold 16px Inter, sans-serif'; ctx.fillText('✓ VERIFIED 5-PLAYER ROSTER  •  UNIQUE ENTRY', 230, 555);
+
+        ctx.fillStyle = '#cbd5e1'; ctx.font = 'bold 20px Rajdhani, sans-serif'; ctx.textAlign = 'left';
+        ctx.fillText('OFFICIAL 5-PLAYER LINEUP', 84, 622);
+
+        (team.players || []).forEach((p, idx) => {
+          const y = 644 + idx * 84;
+          drawRoundedRect(ctx, 72, y, W - 144, 70, 16);
+          ctx.fillStyle = idx === 0 ? 'rgba(245, 197, 66, 0.12)' : 'rgba(15, 23, 42, 0.78)'; ctx.fill();
+          ctx.strokeStyle = idx === 0 ? 'rgba(245, 197, 66, 0.6)' : 'rgba(255, 255, 255, 0.1)'; ctx.lineWidth = 1.5; ctx.stroke();
+
+          drawRoundedRect(ctx, 90, y + 15, 40, 40, 10);
+          ctx.fillStyle = idx === 0 ? '#f5c542' : '#0ea5e9'; ctx.fill();
+          ctx.fillStyle = '#060913'; ctx.font = '900 18px Orbitron, sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText(String(idx + 1), 110, y + 41);
+
+          ctx.textAlign = 'left'; ctx.fillStyle = '#ffffff'; ctx.font = 'bold 22px Inter, sans-serif';
+          ctx.fillText(String(p.name || '').slice(0, 28), 148, y + 33);
+          ctx.fillStyle = idx === 0 ? '#fde047' : '#94a3b8'; ctx.font = 'bold 14px Inter, sans-serif';
+          ctx.fillText(idx === 0 ? 'TEAM CAPTAIN' : (p.role || `PLAYER ${idx + 1}`).toUpperCase(), 148, y + 54);
+
+          ctx.textAlign = 'right'; ctx.fillStyle = '#64748b'; ctx.font = 'bold 12px Inter, sans-serif';
+          ctx.fillText('eFOOTBALL IGN', W - 94, y + 29);
+          ctx.fillStyle = '#00f0ff'; ctx.font = 'bold 20px Rajdhani, sans-serif';
+          ctx.fillText(String(p.ign || '').slice(0, 22), W - 94, y + 53);
+        });
+
+        const regDate = team.createdAt ? new Date(team.createdAt).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }) : '';
+        ctx.textAlign = 'center';
+        drawRoundedRect(ctx, 72, 1086, W - 144, 70, 16);
+        ctx.fillStyle = isSample ? 'rgba(245, 197, 66, 0.14)' : 'rgba(16, 185, 129, 0.13)'; ctx.fill();
+        ctx.strokeStyle = isSample ? 'rgba(245, 197, 66, 0.6)' : 'rgba(16, 185, 129, 0.5)'; ctx.lineWidth = 2; ctx.stroke();
+
+        ctx.fillStyle = isSample ? '#fde047' : '#6ee7b7'; ctx.font = 'bold 22px Orbitron, sans-serif';
+        ctx.fillText(isSample ? '★ SAMPLE DIGITAL PASS PREVIEW ★' : '✓ CONFIRMED LAN ENTRY PASS', W / 2, 1122);
+        ctx.fillStyle = '#94a3b8'; ctx.font = '14px Inter, sans-serif';
+        ctx.fillText(`Issued: ${regDate || 'Live Registration'}  •  Bring digital or printed pass to check-in`, W / 2, 1144);
+        ctx.fillStyle = '#64748b'; ctx.font = 'bold 13px Inter, sans-serif';
+        ctx.fillText(`${settings.collegeName} × ${settings.clanName}  •  OFFICIAL TOURNAMENT PORTAL`, W / 2, 1188);
+      }
+
+      async function openPassModal(team, isSample = false) {
+        lastGeneratedPassTeam = team;
+        document.getElementById('pass-modal-title').textContent = isSample ? 'Sample Digital Entry Pass' : `Entry Pass — ${team.teamName}`;
+        document.getElementById('pass-modal').classList.remove('hidden');
+        await renderPassCanvas(team, isSample);
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function closePassModal() {
+        document.getElementById('pass-modal').classList.add('hidden');
+      }
+
+      function downloadPassPng() {
+        const canvas = document.getElementById('pass-canvas');
+        const link = document.createElement('a');
+        const safeName = (lastGeneratedPassTeam?.teamName || 'sample-team').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+        link.download = `IEM-eFootball-Pass-${safeName}.png`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+        playSfx('click');
+        showToast('Digital Entry Pass PNG downloaded!', 'success');
+      }
+
+      // =====================================================================
+      // INTERACTIVE FLOW DEMO MODAL
+      // =====================================================================
+      const DEMO_STEPS = [
+        {
+          step: '01',
+          boxClass: 'bg-cyanGlow/15 border-cyanGlow/50 text-cyanGlow',
+          icon: 'shield',
+          title: 'Enter Unique Team Identity',
+          desc: 'Pick a unique team name (duplicates are blocked instantly) and upload your squad emblem in PDF, PNG, or JPEG format.'
+        },
+        {
+          step: '02',
+          boxClass: 'bg-gold/15 border-gold/50 text-gold',
+          icon: 'users',
+          title: 'Build Your 5-Player Roster',
+          desc: 'Add your Captain and 4 squadmates with Full Name, a valid 10-digit Mobile Number, and eFootball IGN. Every card lights up gold when READY.'
+        },
+        {
+          step: '03',
+          boxClass: 'bg-emerald-500/15 border-emerald-400/50 text-emerald-400',
+          icon: 'check-circle-2',
+          title: 'Automatic Duplicate Protection',
+          desc: 'The portal verifies in real time that no player mobile number repeats within your squad or across any other registered team.'
+        },
+        {
+          step: '04',
+          boxClass: 'bg-gold/15 border-gold/50 text-gold',
+          icon: 'ticket',
+          title: 'Instant Digital Entry Pass',
+          desc: 'Submit to lock your slot and immediately download a high-res PNG Entry Pass ready for WhatsApp, Instagram Stories, and LAN check-in!'
+        }
+      ];
+
+      let demoIdx = 0;
+      let demoPlaying = true;
+      let demoTimer = null;
+
+      function renderDemoStep() {
+        const s = DEMO_STEPS[demoIdx];
+        const stage = document.getElementById('demo-stage');
+        stage.innerHTML = `
+          <div class="anim-fade-in text-center">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-[11px] font-orbitron font-bold text-slate-300 mb-4">
+              STEP ${s.step} / 04
+            </div>
+            <div class="w-16 h-16 mx-auto rounded-2xl border ${s.boxClass} flex items-center justify-center mb-4">
+              <i data-lucide="${s.icon}" class="w-8 h-8"></i>
+            </div>
+            <h4 class="font-orbitron font-bold text-lg sm:text-xl uppercase text-white mb-2">${escapeHtml(s.title)}</h4>
+            <p class="text-sm text-slate-300 leading-relaxed max-w-md mx-auto">${escapeHtml(s.desc)}</p>
+          </div>
+        `;
+        document.querySelectorAll('.demo-dot').forEach((dot, i) => {
+          dot.className = `demo-dot h-1.5 flex-1 rounded-full transition-all ${i <= demoIdx ? 'bg-cyanGlow' : 'bg-white/15'}`;
+        });
+        if (window.lucide) lucide.createIcons({ root: stage });
+      }
+
+      function startDemoTimer() {
+        clearInterval(demoTimer);
+        if (!demoPlaying) return;
+        demoTimer = setInterval(() => {
+          demoIdx = (demoIdx + 1) % DEMO_STEPS.length;
+          renderDemoStep();
+        }, 3200);
+      }
+
+      function openDemoModal() {
+        demoIdx = 0; demoPlaying = true;
+        document.getElementById('demo-autoplay-label').textContent = 'Pause';
+        document.getElementById('demo-modal').classList.remove('hidden');
+        renderDemoStep();
+        startDemoTimer();
+      }
+
+      function closeDemoModal() {
+        clearInterval(demoTimer);
+        document.getElementById('demo-modal').classList.add('hidden');
+      }
+
+      // =====================================================================
+      // BACKGROUND PARTICLES & CONFETTI CANVASES
+      // =====================================================================
+      function initParticles() {
+        const canvas = document.getElementById('particle-canvas');
+        const ctx = canvas.getContext('2d');
+        let w = (canvas.width = window.innerWidth);
+        let h = (canvas.height = window.innerHeight);
+        const pts = Array.from({ length: 42 }, () => ({
+          x: Math.random() * w, y: Math.random() * h,
+          r: Math.random() * 1.8 + 0.6,
+          vx: (Math.random() - 0.5) * 0.35, vy: (Math.random() - 0.5) * 0.35,
+          c: Math.random() > 0.65 ? '#f5c542' : (Math.random() > 0.5 ? '#00f0ff' : '#ef4444')
+        }));
+
+        window.addEventListener('resize', () => {
+          w = canvas.width = window.innerWidth;
+          h = canvas.height = window.innerHeight;
+        });
+
+        function tick() {
+          ctx.clearRect(0, 0, w, h);
+          pts.forEach((p) => {
+            p.x += p.vx; p.y += p.vy;
+            if (p.x < 0 || p.x > w) p.vx *= -1;
+            if (p.y < 0 || p.y > h) p.vy *= -1;
+            ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fillStyle = p.c; ctx.globalAlpha = 0.38; ctx.fill();
+          });
+          ctx.globalAlpha = 1;
+          requestAnimationFrame(tick);
+        }
+        tick();
+      }
+
+      function launchConfetti() {
+        const canvas = document.getElementById('confetti-canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+        const colors = ['#f5c542', '#fde047', '#00f0ff', '#ef4444', '#10b981', '#ffffff'];
+        const pieces = Array.from({ length: 130 }, () => ({
+          x: canvas.width * Math.random(), y: -20 - Math.random() * 200,
+          w: 6 + Math.random() * 8, h: 4 + Math.random() * 6,
+          vx: (Math.random() - 0.5) * 6, vy: 3 + Math.random() * 5,
+          rot: Math.random() * Math.PI * 2, vr: (Math.random() - 0.5) * 0.25,
+          c: colors[Math.floor(Math.random() * colors.length)]
+        }));
+
+        let frames = 0;
+        function frame() {
+          frames++;
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          let alive = 0;
+          pieces.forEach((p) => {
+            p.x += p.vx; p.y += p.vy; p.vy += 0.08; p.rot += p.vr;
+            if (p.y < canvas.height + 40) alive++;
+            ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+            ctx.fillStyle = p.c; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+            ctx.restore();
+          });
+          if (alive > 0 && frames < 240) requestAnimationFrame(frame);
+          else ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+        frame();
+      }
+
+      // =====================================================================
+      // INITIALIZE EVENTS & UI
+      // =====================================================================
+      function init() {
+        buildPlayerCards();
+        renderBrandingAndTracker();
+        initParticles();
+        initSyncEngine();
+
+        const updateSfxIcon = () => {
+          const btn = document.getElementById('sfx-toggle-btn');
+          btn.innerHTML = `<i data-lucide="${sfxMuted ? 'volume-x' : 'volume-2'}" class="w-4 h-4 ${sfxMuted ? 'text-slate-500' : 'text-cyanGlow'}"></i>`;
+          if (window.lucide) lucide.createIcons({ root: btn });
+        };
+        updateSfxIcon();
+        document.getElementById('sfx-toggle-btn').addEventListener('click', () => {
+          sfxMuted = !sfxMuted;
+          localStorage.setItem(STORAGE_KEYS.SFX, sfxMuted ? '1' : '0');
+          updateSfxIcon();
+          if (!sfxMuted) playSfx('click');
+        });
+
+        document.getElementById('team-name-input').addEventListener('input', validateTeamNameLive);
+
+        const fileInput = document.getElementById('team-logo-file');
+        const dropzone = document.getElementById('logo-dropzone');
+        fileInput.addEventListener('change', (e) => {
+          if (e.target.files && e.target.files[0]) handleLogoFile(e.target.files[0]);
+          e.target.value = '';
+        });
+        ['dragenter', 'dragover'].forEach((ev) => {
+          dropzone.addEventListener(ev, (e) => { e.preventDefault(); dropzone.classList.add('drop-active'); });
+        });
+        ['dragleave', 'drop'].forEach((ev) => {
+          dropzone.addEventListener(ev, (e) => { e.preventDefault(); dropzone.classList.remove('drop-active'); });
+        });
+        dropzone.addEventListener('drop', (e) => {
+          if (e.dataTransfer?.files?.[0]) handleLogoFile(e.dataTransfer.files[0]);
+        });
+        document.getElementById('logo-remove-btn').addEventListener('click', () => {
+          currentLogo = null; renderLogoPreview(); playSfx('click');
+        });
+
+        document.getElementById('reg-form').addEventListener('submit', handleFormSubmit);
+
+        document.getElementById('btn-sample-pass').addEventListener('click', () => {
+          playSfx('click');
+          openPassModal({
+            id: 'IEM-01-DEMO', regNumber: 1, teamName: 'Bengal Titans FC', logo: null,
+            createdAt: new Date().toISOString(),
+            players: [
+              { role: 'Captain', name: 'Arjun Sen', ign: 'ArjunFC_07' },
+              { role: 'Player 2', name: 'Rohan Das', ign: 'RohanStriker' },
+              { role: 'Player 3', name: 'Kabir Roy', ign: 'Kabir_99' },
+              { role: 'Player 4', name: 'Siddharth Pal', ign: 'SidCurler' },
+              { role: 'Player 5', name: 'Vikram Bose', ign: 'Vik_Wall' }
+            ]
+          }, true);
+        });
+
+        document.getElementById('pass-modal-close').addEventListener('click', closePassModal);
+        document.getElementById('btn-pass-done').addEventListener('click', closePassModal);
+        document.getElementById('btn-download-pass').addEventListener('click', downloadPassPng);
+        document.getElementById('pass-modal').addEventListener('click', (e) => { if (e.target.id === 'pass-modal') closePassModal(); });
+
+        document.getElementById('btn-watch-demo').addEventListener('click', () => { playSfx('click'); openDemoModal(); });
+        document.getElementById('demo-modal-close').addEventListener('click', closeDemoModal);
+        document.getElementById('demo-prev').addEventListener('click', () => {
+          demoIdx = (demoIdx - 1 + DEMO_STEPS.length) % DEMO_STEPS.length; renderDemoStep(); startDemoTimer();
+        });
+        document.getElementById('demo-next').addEventListener('click', () => {
+          demoIdx = (demoIdx + 1) % DEMO_STEPS.length; renderDemoStep(); startDemoTimer();
+        });
+        document.getElementById('demo-autoplay').addEventListener('click', () => {
+          demoPlaying = !demoPlaying;
+          document.getElementById('demo-autoplay-label').textContent = demoPlaying ? 'Pause' : 'Play';
+          const btn = document.getElementById('demo-autoplay');
+          btn.querySelector('i, svg')?.remove();
+          btn.insertAdjacentHTML('afterbegin', `<i id="demo-autoplay-icon" data-lucide="${demoPlaying ? 'pause' : 'play'}" class="w-3.5 h-3.5"></i>`);
+          if (window.lucide) lucide.createIcons({ root: btn });
+          if (demoPlaying) startDemoTimer(); else clearInterval(demoTimer);
+        });
+        document.getElementById('demo-modal').addEventListener('click', (e) => { if (e.target.id === 'demo-modal') closeDemoModal(); });
+
+        document.getElementById('btn-copy-share-link').addEventListener('click', async () => {
+          const url = document.getElementById('public-share-url-input').value;
+          if (await copyText(url)) {
+            playSfx('click');
+            const lbl = document.getElementById('copy-link-label');
+            lbl.textContent = 'Copied!';
+            showToast('Public registration link copied! Ready to paste anywhere.', 'success');
+            setTimeout(() => { lbl.textContent = 'Copy Link'; }, 2200);
+          } else {
+            showToast('Select the link manually and press Copy.', 'warning');
+          }
+        });
+
+        document.getElementById('btn-copy-instagram').addEventListener('click', async () => {
+          const url = document.getElementById('public-share-url-input').value;
+          if (await copyText(url)) {
+            playSfx('click');
+            showToast('Copied for Instagram Story! Open Stories → Stickers → Link and paste.', 'success');
+          } else {
+            showToast('Select the link manually and press Copy.', 'warning');
+          }
+        });
+
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') { closePassModal(); closeDemoModal(); }
+        });
+
+        // Cross-tab storage listener
+        window.addEventListener('storage', (e) => {
+          if (e.key === STORAGE_KEYS.TEAMS || e.key === STORAGE_KEYS.SETTINGS || e.key === STORAGE_KEYS.REGISTRY) {
+            renderBrandingAndTracker();
+            validateTeamNameLive();
+            updateRosterStatus();
+          }
+        });
+
+        if (window.lucide) lucide.createIcons();
+      }
+
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+      else init();
+    })();
+  </script>
+</body>
+</html>
